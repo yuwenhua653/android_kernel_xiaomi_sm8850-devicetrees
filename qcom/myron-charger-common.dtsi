@@ -77,7 +77,7 @@
 	slave_batt_det {
 		slave_batt_det_default: slave_batt_det_default {
 			pins = "gpio1";
-			function = "gpio";
+			function = "normal";
 			input-enable;
 			bias-pull-up;
 		};
