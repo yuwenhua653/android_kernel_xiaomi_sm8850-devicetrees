@@ -2,6 +2,7 @@
 
 #include "nezha-sc96281.dtsi"
 #include "nezha-jeita.dtsi"
+#include "nezha-charging-policy.dtsi"
 
 &soc {
 	mca_charge_interface: mca_charge_interface {

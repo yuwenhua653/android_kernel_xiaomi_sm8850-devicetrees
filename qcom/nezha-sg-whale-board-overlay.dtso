@@ -21,15 +21,6 @@
 		bias-high-impedance;
 	};
 
-	anti_burn_mos_ctrl {
-		anti_burn_mos_ctrl_default: anti_burn_mos_ctrl_default {
-			pins = "gpio7";
-			function = "normal";
-			output-enable;
-			//drive-strength = <2>;
-			power-source = <0>;
-		};
-	};
 };
 
 &pmih010x_haptics {

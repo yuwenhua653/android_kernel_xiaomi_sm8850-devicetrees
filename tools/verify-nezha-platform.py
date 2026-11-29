@@ -14,6 +14,7 @@ SPECIFIERS = {
     "iommus": "#iommu-cells", "interrupts-extended": "#interrupt-cells",
     "thermal-sensors": "#thermal-sensor-cells", "cooling-device": "#cooling-cells",
     "mboxes": "#mbox-cells", "io-channels": "#io-channel-cells", "msi-parent": "#msi-cells",
+    "qcom,irq-gpio": "#gpio-cells", "btb_gpio": "#gpio-cells", "mos-ctrl-gpio": "#gpio-cells",
 }
 PHANDLES = {
     "remote-endpoint", "operating-points-v2", "interrupt-parent", "memory-region",
@@ -40,6 +41,7 @@ GROUPS = {
     "idle": ("qcom,lpm-cluster-dev",),
     "thermal": (),
     "IR": ("ir-spi",),
+    "UWB": ("qcom,spi-cnss",),
     "ToF": ("st,stmvl53l5",),
 }
 # The China Canoe board contains these ten panels. Its factory SoC base also
@@ -55,6 +57,9 @@ LABELS = {
     "USB": ("usb0", "wcd_usbss", "eusb2_phy0", "usb_qmp_dp_phy"),
     "thermal": ("pmk8850_vadc", "thermal_zones"),
     "IR": ("qupv3_se0_spi_mosi_active", "qupv3_se0_spi_sleep", "ls_gpio_active", "ls_gpio_sleep"),
+    "UWB": ("qupv3_se17_spi", "qupv3_se17_i2c", "qupv3_se17_spi_mosi_active",
+            "qupv3_se17_spi_miso_active", "qupv3_se17_spi_clk_active", "qupv3_se17_spi_cs_active",
+            "qupv3_se17_spi_sleep", "qupv3_se17_spi_cs_sleep"),
     "ToF": ("L1F", "L16B", "L18B", "mi_se14_spi_miso_active", "mi_se14_spi_mosi_active",
             "mi_se14_spi_clk_active", "mi_tof_se14_spi_cs_active", "mi_qupv3_se14_spi_sleep",
             "mi_qupv3_se14_spi_cs_sleep"),
@@ -140,6 +145,38 @@ class Tree:
         return paths
 
 
+# These board parameters are present with the charging policy gated. The
+# three data-only nodes have no status in the factory or the source tree.
+CHARGING_POLICY = """mca_buckchg_jeita_tmp_para mca_strategy_buckchg_class mca_strategy_quick_charge
+mca_quick_charge_batt_para_gbl mca_strategy_basic_wireless_class
+mca_strategy_quick_wireless_class mca_quick_wireless_batt_para_gbl
+mca_strategy_wireless_revchg_class connector_antiburn mca_bmd mca_path_control mca_lpd_detect
+mca_vbat_ovp_mon mca_ibat_ocp_mon smart_charge mca_business_battery mca_business_charger
+mca_business_misc""".split()
+
+
+def compare_charging_policy(ref, actual):
+    paths = ["/soc/" + name for name in CHARGING_POLICY]
+    for label in ("slave_batt_det_default", "anti_burn_mos_ctrl_default"):
+        paths.append(ref.labels[label])
+        if actual.labels[label] != ref.labels[label]:
+            raise ValueError(f"charging pin path mismatch: {label}")
+    n = 0
+    for path in paths:
+        left, right = ref.nodes[path], actual.nodes[path]
+        keys = lambda node: set(node) - {"phandle", "linux,phandle"}
+        if keys(left) != keys(right):
+            raise ValueError(f"charging property set differs at {path}")
+        for key in keys(left):
+            expected = ref.value(path, key, left[key])
+            if key == "status":
+                expected = b"disabled\0"
+            if actual.value(path, key, right[key]) != expected:
+                raise ValueError(f"charging value or reference differs at {path}:{key}")
+            n += 1
+    return n
+
+
 def compare(ref, actual):
     for key in ("qcom,msm-id", "qcom,board-id"):
         if ref.nodes["/"].get(key) != actual.nodes["/"].get(key):
@@ -173,6 +210,7 @@ def compare(ref, actual):
                     raise ValueError(f"{group}: property differs at {path}:{key}")
                 properties += 1
         checked[group] = properties
+    checked["charging policy"] = compare_charging_policy(ref, actual)
     return checked
 
 

@@ -2,6 +2,8 @@
 /* Nezha OS4.0.7 board. The shared MTP layer supplies UFS, PON, RTC and UCSI. */
 #define NEZHA_BOARD_PMIC
 #include "canoe-mtp.dtsi"
+/* Both China board overlays use the SM8850 SE17/GPIO85 UWB wiring. */
+#include "popsicle-uwb-common.dtsi"
 
 &soc {
 	gpio_keys {
