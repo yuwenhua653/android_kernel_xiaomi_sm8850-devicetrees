@@ -23,6 +23,10 @@ and kernel 900fb85637e43d6d8fbc886443bd7187a19cd65a:
   remain byte-for-byte identical, as do all other compiled properties.
 - Existing standalone-overlay DTC warnings are not represented as newly
   fixed or as a clean complete-board schema validation.
+- All eight native bases (canoe/canoep, v1/v2, ordinary/TP) compile with DTC
+  and accept the Myron overlay. Comparing each base plus the old/new board
+  overlay again finds exactly the one function-name change. This check does
+  not assemble the other platform/audio/display/camera overlays or final images.
 
 Compiled comparison hashes (not flashable images):
 
