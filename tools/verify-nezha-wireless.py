@@ -67,9 +67,14 @@ def verify(final, factory):
 
 
 def verify_fuel_gauge(final, factory):
+    for compatible in ("mca,strategy_pd_auth", "mca,qcom_sysfs"):
+        require(enabled(final, one(final, compatible)) and enabled(factory, one(factory, compatible)),
+                compatible)
     bridge = one(final, "xiaomi,nezha-fg-psy")
     gauge = one(final, "ti,bq27z561")
-    strategy = factory[one(factory, "xiaomi,strategy_fg")]
+    stock_path = one(factory, "xiaomi,strategy_fg")
+    require(bridge.rsplit("/", 1)[1] == stock_path.rsplit("/", 1)[1], "factory fuel gauge device name")
+    strategy = factory[stock_path]
     require(enabled(final, bridge) and enabled(final, gauge), "disabled fuel gauge or bridge")
     require(cells(strategy["fg_type"]) == [0], "expected factory single-gauge topology")
     require(cells(strategy["adapt_power"]) == [90], "expected factory 90 W pack")

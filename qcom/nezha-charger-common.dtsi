@@ -53,7 +53,7 @@
 		>;
 	};
 
-	mca_fg_psy: fuel-gauge-bridge {
+	mca_fg_psy: strategy-fg {
 		compatible = "xiaomi,nezha-fg-psy";
 		adapt_power = <90>;
 		power-supplies = <&nezha_fuel_gauge>;
@@ -85,6 +85,16 @@
 		status = "ok";
 		support_mode = <4>;
 		max_power = <90>;
+	};
+
+	mca_qcom_sysfs {
+		compatible = "mca,qcom_sysfs";
+		status = "okay";
+	};
+
+	mca_strategy_pd_auth {
+		compatible = "mca,strategy_pd_auth";
+		status = "okay";
 	};
 
 	mca_qcom_pd_protocol: mca_qcom_pd_protocol {
