@@ -55,6 +55,7 @@
 
 	mca_fg_psy: fuel-gauge-bridge {
 		compatible = "xiaomi,nezha-fg-psy";
+		adapt_power = <90>;
 		power-supplies = <&nezha_fuel_gauge>;
 		status = "okay";
 	};

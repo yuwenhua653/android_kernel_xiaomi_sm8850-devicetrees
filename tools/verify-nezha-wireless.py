@@ -66,6 +66,18 @@ def verify(final, factory):
             require(final[node] == factory[stock + "/" + child], node)
 
 
+def verify_fuel_gauge(final, factory):
+    bridge = one(final, "xiaomi,nezha-fg-psy")
+    gauge = one(final, "ti,bq27z561")
+    strategy = factory[one(factory, "xiaomi,strategy_fg")]
+    require(enabled(final, bridge) and enabled(final, gauge), "disabled fuel gauge or bridge")
+    require(cells(strategy["fg_type"]) == [0], "expected factory single-gauge topology")
+    require(cells(strategy["adapt_power"]) == [90], "expected factory 90 W pack")
+    require(final[bridge].get("adapt_power") == strategy["adapt_power"], "fuel gauge pack rating")
+    require(final[bridge].get("power-supplies") == final[gauge]["phandle"], "fuel gauge supplier")
+    require(cells(final[gauge]["reg"]) == [0x55], "fuel gauge I2C address")
+
+
 def verify_jeita(final, factory):
     root = one(final, "mca,buckchg_jeita")
     stock = one(factory, "mca,buckchg_jeita")
@@ -102,7 +114,8 @@ def main():
         require(soc in entries, f"{path.name} has no matching factory entry")
         verify(final, entries[soc])
         verify_jeita(final, entries[soc])
-        print(f"PASS {path.name} receiver, Hall, FOD, wireless class, GLINK owner and three JEITA profiles")
+        verify_fuel_gauge(final, entries[soc])
+        print(f"PASS {path.name} receiver, Hall, FOD, wireless class, GLINK owner fuel gauge and three JEITA profiles")
 
 
 if __name__ == "__main__":
