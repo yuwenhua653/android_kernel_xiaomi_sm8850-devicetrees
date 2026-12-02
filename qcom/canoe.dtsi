@@ -814,7 +814,7 @@
 		interrupt-controller;
 		#interrupt-cells = <2>;
 		wakeup-parent = <&pdc>;
-		qcom,gpios-reserved = <36 37 38 39 40 41 42 43 74 119 120 144 145 146 147>;
+		gpio-reserved-ranges = <36 8>, <74 1>, <119 2>, <144 4>;
 	};
 
 	tlmm-vm-mem-access {
