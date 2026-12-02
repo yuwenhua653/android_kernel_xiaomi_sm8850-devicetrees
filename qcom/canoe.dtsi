@@ -1174,45 +1174,42 @@
 		clock-frequency = <19200000>;
 	};
 
-	apps_rsc: rsc@18900000 {
+	apps_rsc: apps_rsc_drv2: rsc@18900000 {
 		label = "apps_rsc";
-		compatible = "qcom,rpmh-rsc";
+		compatible = "qcom,canoe-apps-rpmh-rsc", "qcom,rpmh-rsc";
 		reg = <0x0 0x18900000 0x0 0x10000>,
 		      <0x0 0x18910000 0x0 0x10000>,
 		      <0x0 0x18920000 0x0 0x10000>;
 		reg-names = "drv-0", "drv-1", "drv-2";
-		qcom,drv-count = <3>;
 		interrupts = <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>,
 			     <GIC_SPI 4 IRQ_TYPE_LEVEL_HIGH>,
 			     <GIC_SPI 5 IRQ_TYPE_LEVEL_HIGH>;
 		power-domains = <&CLUSTER_PD2>;
 
-		apps_rsc_drv2: drv@2 {
-			qcom,drv-id = <2>;
-			qcom,tcs-offset = <0xd00>;
-			qcom,tcs-distance = <0x2a0>;
-			channel@0 {
-				qcom,tcs-config = <ACTIVE_TCS    3>,
-						  <SLEEP_TCS     2>,
-						  <WAKE_TCS      2>,
-						  <CONTROL_TCS   0>,
-						  <FAST_PATH_TCS 1>;
-			};
+		qcom,drv-id = <2>;
+		qcom,tcs-offset = <0xd00>;
+		qcom,tcs-distance = <0x2a0>;
+		qcom,tcs-config = <ACTIVE_TCS 3>,
+				  <SLEEP_TCS 2>,
+				  <WAKE_TCS 2>,
+				  <CONTROL_TCS 0>,
+				  <FAST_PATH_TCS 1>;
 
-			apps_bcm_voter: bcm_voter {
-				compatible = "qcom,bcm-voter";
-			};
+		apps_bcm_voter: bcm_voter {
+			compatible = "qcom,bcm-voter";
+		};
 
-			rpmhcc: clock-controller {
-				compatible = "qcom,canoe-rpmh-clk";
-				#clock-cells = <1>;
-			};
+		rpmhcc: clock-controller {
+			compatible = "qcom,canoe-rpmh-clk";
+			clocks = <&xo_board>;
+			clock-names = "xo";
+			#clock-cells = <1>;
+		};
 
-			dcvs_fp: qcom,dcvs-fp {
-				compatible = "qcom,dcvs-fp";
-				qcom,ddr-bcm-name = "MC4";
-				qcom,llcc-bcm-name = "SH5";
-			};
+		dcvs_fp: qcom,dcvs-fp {
+			compatible = "qcom,dcvs-fp";
+			qcom,ddr-bcm-name = "MC4";
+			qcom,llcc-bcm-name = "SH5";
 		};
 	};
 
@@ -2911,7 +2908,7 @@
 	};
 
 	ufshc_mem: ufshc@1d84000 {
-		compatible = "qcom,ufshc";
+		compatible = "qcom,canoe-ufshc", "qcom,ufshc";
 		reg = <0x0 0x1d84000 0x0 0x3000>,
 		      <0x0 0x1d88000 0x0 0x18000>,
 		      <0x0 0x1da5000 0x0 0x2000>,
