@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/dts-v1/;
+/plugin/;
+
+/* Apply to the myron recovery tree with the firmware scanout already present. */
+&{/chosen} {
+	framebuffer@fc800000 {
+		/* The P11U panel's 1.2 V digital rail is switched by TLMM GPIO 90. */
+		vddd-supply = <&display_panel_vddd_p11u>;
+	};
+};
