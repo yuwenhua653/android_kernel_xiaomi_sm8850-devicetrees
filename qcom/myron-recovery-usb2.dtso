@@ -40,9 +40,15 @@
 	status = "okay";
 };
 
+/* Keep USB DMA inside the Canoe peripheral window after flattening DWC3. */
+&dwc3_mem_region {
+	iommu-addresses = <&myron_recovery_dwc3 0 0 0 0x90000000>,
+			  <&myron_recovery_dwc3 0 0xf0000000 0xffffffff 0x10000000>;
+};
+
 &soc {
 	/* Recovery uses the platform name a600000.dwc3 in androidboot.usbcontroller. */
-	dwc3@a600000 {
+	myron_recovery_dwc3: dwc3@a600000 {
 		compatible = "qcom,kaanapali-dwc3", "qcom,snps-dwc3";
 		reg = <0 0x0a600000 0 0xfc100>;
 		clocks = <&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
@@ -68,6 +74,7 @@
 				<&gem_noc MASTER_APPSS_PROC &config_noc SLAVE_USB3>;
 		interconnect-names = "usb-ddr", "apps-usb";
 		iommus = <&apps_smmu 0x40 0>;
+		memory-region = <&dwc3_mem_region>;
 		dma-coherent;
 		phys = <&eusb2_phy0>;
 		phy-names = "usb2-phy";
