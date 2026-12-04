@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/clock/qcom,gcc-canoe.h>
+#include <dt-bindings/clock/qcom,tcsrcc-canoe.h>
+#include <dt-bindings/interconnect/qcom,canoe.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+/* Apply after the myron board overlay, only for the USB2 recovery profile. */
+&usb0 {
+	status = "disabled";
+};
+
+&eusb2_phy0 {
+	compatible = "qcom,kaanapali-m31-eusb2-phy", "qcom,sm8750-m31-eusb2-phy";
+	reg = <0 0x088e3000 0 0x29c>;
+	reg-names = "eusb2_phy_base";
+	clocks = <&tcsrcc TCSR_USB2_CLKREF_EN>;
+	clock-names = "ref";
+	resets = <&gcc GCC_QUSB2PHY_PRIM_BCR>;
+	vdd-supply = <&L4F>;
+	vdda12-supply = <&L1D>;
+	phys = <&pmih010x_eusb2_repeater>;
+	#phy-cells = <0>;
+	status = "okay";
+};
+
+&pmih010x_eusb2_repeater {
+	compatible = "qcom,pm8550b-eusb2-repeater";
+	#phy-cells = <0>;
+	vdd18-supply = <&L15B>;
+	vdd3-supply = <&L5B>;
+	/* Device-mode values from this board's qcom,param-override-seq. */
+	qcom,tune-usb2-amplitude = /bits/ 8 <15>;
+	qcom,tune-res-fsdif = /bits/ 8 <3>;
+	qcom,tune-usb2-disc-thres = /bits/ 8 <7>;
+	qcom,tune-usb2-slew = /bits/ 8 <1>;
+	qcom,tune-usb2-preem = /bits/ 8 <6>;
+	status = "okay";
+};
+
+&soc {
+	/* Recovery uses the platform name a600000.dwc3 in androidboot.usbcontroller. */
+	dwc3@a600000 {
+		compatible = "qcom,kaanapali-dwc3", "qcom,snps-dwc3";
+		reg = <0 0x0a600000 0 0xfc100>;
+		clocks = <&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
+			 <&gcc GCC_USB30_PRIM_MASTER_CLK>,
+			 <&gcc GCC_AGGRE_USB3_PRIM_AXI_CLK>,
+			 <&gcc GCC_USB30_PRIM_SLEEP_CLK>,
+			 <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>;
+		clock-names = "cfg_noc", "core", "iface", "sleep", "mock_utmi";
+		assigned-clocks = <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+				  <&gcc GCC_USB30_PRIM_MASTER_CLK>;
+		assigned-clock-rates = <19200000>, <200000000>;
+		interrupts-extended = <&intc GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>,
+				      <&intc GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>,
+				      <&intc GIC_SPI 131 IRQ_TYPE_LEVEL_HIGH>,
+				      <&pdc 14 IRQ_TYPE_EDGE_BOTH>,
+				      <&pdc 15 IRQ_TYPE_EDGE_BOTH>,
+				      <&pdc 17 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "dwc_usb3", "pwr_event", "hs_phy_irq",
+				  "dp_hs_phy_irq", "dm_hs_phy_irq", "ss_phy_irq";
+		power-domains = <&gcc GCC_USB30_PRIM_GDSC>;
+		resets = <&gcc GCC_USB30_PRIM_BCR>;
+		interconnects = <&aggre1_noc MASTER_USB3 &mc_virt SLAVE_EBI1>,
+				<&gem_noc MASTER_APPSS_PROC &config_noc SLAVE_USB3>;
+		interconnect-names = "usb-ddr", "apps-usb";
+		iommus = <&apps_smmu 0x40 0>;
+		dma-coherent;
+		phys = <&eusb2_phy0>;
+		phy-names = "usb2-phy";
+		dr_mode = "peripheral";
+		maximum-speed = "high-speed";
+		qcom,select-utmi-as-pipe-clk;
+		snps,hird-threshold = /bits/ 8 <0>;
+		snps,usb2-gadget-lpm-disable;
+		snps,dis_u2_susphy_quirk;
+		snps,dis_enblslpm_quirk;
+		snps,is-utmi-l1-suspend;
+		snps,usb2-lpm-disable;
+		snps,has-lpm-erratum;
+		tx-fifo-resize;
+	};
+};
