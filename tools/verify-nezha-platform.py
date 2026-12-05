@@ -177,11 +177,31 @@ def compare_charging_policy(ref, actual):
     return n
 
 
+def compare_tlmm(ref, actual):
+    """Check the board override that protects MMIO reads at gpiochip registration."""
+    path = ref.labels["tlmm"]
+    if actual.labels.get("tlmm") != path or not actual.enabled(path):
+        raise ValueError("TLMM: missing or disabled controller")
+    left, right = ref.nodes[path], actual.nodes[path]
+    for key in ("compatible", "reg", "gpio-controller"):
+        if key not in left or left[key] != right.get(key):
+            raise ValueError(f"TLMM: missing or mismatched {key}")
+    key = "qcom,gpios-reserved"
+    expected = cells(left.get(key, b""))
+    # Reject a bare SoC reference even if both inputs inherited the same list.
+    if not set(range(28, 32)).issubset(expected) or 120 in expected:
+        raise ValueError("TLMM: reference lacks the Nezha board override")
+    observed = cells(right.get(key, b""))
+    if observed != expected:
+        raise ValueError(f"TLMM: {key} expected {expected}, got {observed}")
+    return len(observed)
+
+
 def compare(ref, actual):
     for key in ("qcom,msm-id", "qcom,board-id"):
         if ref.nodes["/"].get(key) != actual.nodes["/"].get(key):
             raise ValueError(f"root {key} mismatch")
-    checked = {}
+    checked = {"TLMM reserved GPIOs": compare_tlmm(ref, actual)}
     for group in GROUPS:
         paths = ref.selected(group)
         other = actual.selected(group)
