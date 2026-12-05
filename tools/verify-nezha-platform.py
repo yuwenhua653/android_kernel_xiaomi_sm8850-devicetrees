@@ -14,10 +14,11 @@ SPECIFIERS = {
     "iommus": "#iommu-cells", "interrupts-extended": "#interrupt-cells",
     "thermal-sensors": "#thermal-sensor-cells", "cooling-device": "#cooling-cells",
     "mboxes": "#mbox-cells", "io-channels": "#io-channel-cells", "msi-parent": "#msi-cells",
+    "qcom,smem-states": "#qcom,smem-state-cells",
     "qcom,irq-gpio": "#gpio-cells", "btb_gpio": "#gpio-cells", "mos-ctrl-gpio": "#gpio-cells",
 }
 PHANDLES = {
-    "remote-endpoint", "operating-points-v2", "interrupt-parent", "memory-region",
+    "remote-endpoint", "operating-points-v2", "interrupt-parent", "memory-region", "qcom,qmp",
     "nvmem-cells", "nvmem", "msi-parent", "extcon", "qcom,wcd_usbss", "trip",
     "qcom,disp_crm-crmc", "qcom,dp-aux-switch", "qcom,dp-pll", "qcom,ext-disp",
     "connectors", "qcom,dsi-default-panel", "qcom,dsi-phy", "qcom,dsi-ctrl", "qcom,panel-supply-entries",
@@ -36,6 +37,7 @@ GROUPS = {
                 "qcom,dsi-ctrl-hw-v2.10", "qcom,dsi-phy-v7.2", "qcom,ipclite", "qcom,msm-ext-disp",
                 "qcom,msm-ext-disp-audio-codec-rx", "qcom,dsi-display"),
     "IPA": ("qcom,ipa", "qcom,rmnet-ipa3", "qcom,smem_mailbox"),
+    "MSS": ("qcom,canoe-modem-pas",),
     "DSP": ("qcom,fastrpc",),
     "video": ("qcom,canoe-vidc", "qcom,canoe-vidc-v2", "qcom,canoe-vidc-v3", "qcom,msm-cvp", "qcom,msm-mmrm"),
     "idle": ("qcom,lpm-cluster-dev",),
@@ -53,6 +55,7 @@ CANOE_PANELS = (
     "dsi_p1_42_0d_0b_p12_dsc_cmd", "dsi_p1_42_0d_0b_p2_dsc_cmd", "dsi_p1_42_0d_0b_p21_dsc_cmd",
 )
 LABELS = {
+    "MSS": ("mpss_mem", "q6_mpss_dtb_mem", "system_cma", "dsm_partition_1_mem", "dsm_partition_2_mem"),
     "display": ("dispcc",),
     "USB": ("usb0", "wcd_usbss", "eusb2_phy0", "usb_qmp_dp_phy"),
     "thermal": ("pmk8850_vadc", "thermal_zones"),
@@ -197,11 +200,28 @@ def compare_tlmm(ref, actual):
     return len(observed)
 
 
+def check_mss_layout(tree):
+    """Check PAS indices as well as the board-specific P1 physical ranges."""
+    path = tree.labels["modem_pas"]
+    refs = tree.value(path, "memory-region", tree.nodes[path]["memory-region"])
+    if tuple(name for name, args in refs) != tuple(tree.labels[k] for k in LABELS["MSS"]):
+        raise ValueError("MSS: unexpected PAS memory-region order")
+    for name, start, size in (("mpss_mem", 0x8aa00000, 0x0e100000),
+                              ("dsm_partition_1_mem", 0x85000000, 0x04f00000),
+                              ("dsm_partition_2_mem", 0x89f00000, 0x00100000)):
+        props = tree.nodes[tree.labels[name]]
+        if (cells(props.get("reg", b"")) != [0, start, 0, size]
+                or "no-map" not in props or "reusable" in props):
+            raise ValueError(f"MSS: invalid Nezha OS4.0.7 reservation for {name}")
+
+
 def compare(ref, actual):
     for key in ("qcom,msm-id", "qcom,board-id"):
         if ref.nodes["/"].get(key) != actual.nodes["/"].get(key):
             raise ValueError(f"root {key} mismatch")
     checked = {"TLMM reserved GPIOs": compare_tlmm(ref, actual)}
+    check_mss_layout(ref)
+    check_mss_layout(actual)
     for group in GROUPS:
         paths = ref.selected(group)
         other = actual.selected(group)

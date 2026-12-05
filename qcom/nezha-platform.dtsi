@@ -164,3 +164,19 @@
 &non_secure_cb_group {
 	qcom,iommu-faults = "non-fatal";
 };
+
+/*
+ * Shared by the two P1 OS4.0.7 board overlays. PAS assigns both DSM
+ * regions to MSS. Keep the base node names and memory-region ordering.
+ */
+&mpss_mem {
+	reg = <0x0 0x8aa00000 0x0 0x0e100000>;
+};
+
+&dsm_partition_1_mem {
+	reg = <0x0 0x85000000 0x0 0x04f00000>;
+};
+
+&dsm_partition_2_mem {
+	reg = <0x0 0x89f00000 0x0 0x00100000>;
+};
