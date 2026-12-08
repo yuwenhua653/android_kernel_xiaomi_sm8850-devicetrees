@@ -168,6 +168,15 @@
 	qcom,rt;
 	focaltech_ts@0 {
 		compatible = "focal,touch-spi";
+		/* The 6.18 direct TIC driver has no DRM panel dependency.  Keep
+		 * the panel list for the vendor stack, but allow touch to probe
+		 * when recovery uses simpledrm and never binds native DSI.
+		 */
+		post-init-providers = <&dsi_p11u_42_0d_0a_dsc_cmd>,
+			<&dsi_p11u_42_0d_0a_p1_dsc_cmd>,
+			<&dsi_p11u_42_0d_0a_p01_dsc_cmd>,
+			<&dsi_p11u_42_0d_0a_p00_dsc_cmd>,
+			<&dsi_nt37801_amoled_fhd_plus_cmd>;
 		reg = <0x0>;
 		spi-max-frequency = <15000000>;
 		interrupt-parent = <&tlmm>;
