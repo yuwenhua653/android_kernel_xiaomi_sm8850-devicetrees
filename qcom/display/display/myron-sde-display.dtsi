@@ -9,6 +9,18 @@
 #include "dsi-panel-p11u-42-0d-0a-p01-dsc-cmd.dtsi"
 #include "dsi-panel-p11u-42-0d-0a-p1-dsc-cmd.dtsi"
 
+/*
+ * myron_panel_trial validates these rails before taking over firmware scanout.
+ * It publishes L12B/L13B with sync-state links to DSI, so their boot votes are
+ * retained until the panel driver owns its supplies. L11B stays with firmware;
+ * this P11U panel uses the GPIO-backed display_panel_vddd_p11u supply below.
+ */
+&apps_rsc_drv2 {
+	rpmh-regulator-l11b-e0 { status = "reserved"; };
+	rpmh-regulator-l12b-e0 { status = "reserved"; };
+	rpmh-regulator-l13b-e0 { status = "reserved"; };
+};
+
 &soc {
 	display_panel_vddd_p11u: display_panel_vddd_p11u {
 		compatible = "regulator-fixed";
