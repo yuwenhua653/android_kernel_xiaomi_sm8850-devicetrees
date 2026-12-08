@@ -1,0 +1,16 @@
+/*
+ * The root port and WLAN endpoint share one IOMMU group. Linux 6.18
+ * initializes its DMA IOVA allocator for the root port first; reservations
+ * on a subsequently added endpoint do not reinitialize that allocator.
+ * Reserve the same exclusions before any allocation in the shared domain.
+ * Keep the endpoint's own partition for CNSS and its MHI range checks.
+ */
+&pcie_rp {
+	memory-region = <&myron_wlan_root_iova>;
+
+	myron_wlan_root_iova: cnss_root_iommu_region_partition {
+		/* Root port address/size cells are 3/2 in the PCI host. */
+		iommu-addresses = <&pcie_rp 0x0 0x0 0x0 0x0 0x88000000>,
+				  <&pcie_rp 0x0 0x0 0xb0000000 0x0 0x50000000>;
+	};
+};

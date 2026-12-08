@@ -51,6 +51,12 @@
 &swr_haptics { status = "ok"; };
 
 &canoe_snd {
+	/* The 6.18 profile does not yet provide qcom,hv-haptics and its
+	 * hap-swr-slave regulator. Do not make that unavailable codec a
+	 * prerequisite for registering the speaker/microphone sound card.
+	 * Restore this path with the PMIC provider and its HAP_IN route.
+	 */
+	swr-haptics-unsupported;
 	qcom,wcd-disabled = <1>;
 	qcom,pri-mi2s-gpios = <&pri_tdm_pinctrl>;
 	qcom,tdm-max-slots = <4>;
@@ -69,7 +75,6 @@
 		"TX DMIC3", "Digital Mic3",
 		"TX DMIC4", "Digital Mic4",
 		"TX DMIC5", "Digital Mic5",
-		"HAP_IN", "WSA2_HAPT OUT",
 		"RX_TX DEC0_INP", "TX DEC0 MUX",
 		"RX_TX DEC1_INP", "TX DEC1 MUX",
 		"RX_TX DEC2_INP", "TX DEC2 MUX",

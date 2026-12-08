@@ -5,6 +5,7 @@
 #include "myron-charger-common.dtsi"
 #include "myron-nxp-nfc-common.dtsi"
 #include "myron-sm8850-touch.dtsi"
+#include "myron-wlan-iova.dtsi"
 
 / {
 	model = "Qualcomm Technologies, Inc. Myron based on SM8850";
