@@ -34,3 +34,8 @@ dtb-y += \
 	display/display/myron-sde-display-mtp-overlay.dtbo \
 	camera/myron-sm8850-camera-sensor.dtbo \
 	myron-sm8850-overlay.dtbo
+
+# Separate candidate overlay; do not append it to the ordinary board image.
+ifeq ($(MYRON_NATIVE_WIRED),y)
+dtb-y += myron-native-wired.dtbo
+endif

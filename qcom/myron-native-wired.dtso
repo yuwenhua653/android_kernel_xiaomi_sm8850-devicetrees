@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+/* Apply after the existing Myron overlay for the native wired candidate.
+ * Keep the OEM wired current/voltage tables and every thermal protection.
+ * The desktop/r5 overlay remains unchanged.
+ */
+/ {
+	compatible = "qcom,canoe", "qcom,canoep";
+
+	fragment@0 {
+		target-path = "/soc/mca_business_charger";
+		__overlay__ {
+			support-wls = <0>;
+		};
+	};
+	fragment@1 {
+		target-path = "/soc/mca_strategy_basic_wireless_class";
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+	fragment@2 {
+		target-path = "/soc/mca_strategy_quick_wireless_class";
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+	fragment@3 {
+		target-path = "/soc/mca_strategy_wireless_revchg_class";
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+};
