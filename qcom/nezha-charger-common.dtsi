@@ -5,18 +5,26 @@
 #include "nezha-charging-policy.dtsi"
 
 &soc {
+	/* The existing board reporting group remains the USB and SC96281 parent. */
+	wired-charger {
+		compatible = "xiaomi,nezha-wired-charger";
+		business,charger-core-test = <0>;
+	};
+
+	mca_buckchg_jeita {
+		status = "okay";
+	};
+
 	mca_charge_interface: mca_charge_interface {
 		compatible = "mca,charge_interface";
 		status = "okay";
 	};
 
-	/* Tables match MiCode kernel_devicetree@396596c6 Nezha exactly.
-	 * Remain disabled until policy, voters and protection are integrated.
-	 */
+	/* SC96281 manages the receiver independently of the wired policy. */
 	mca_charger_thermal: mca_charger_thermal {
 		compatible = "mca_charger_thermal";
-		status = "disabled";
-		support_wireless = <1>;
+		status = "okay";
+		support_wireless = <0>;
 		xiaomi,wireless-thermal-columns = <11>;
 		wired_thermal = <
 			1900 1500 1900 3000 13500 13500 13500 13500 13500 13500
@@ -57,6 +65,7 @@
 	mca_fg_psy: strategy-fg {
 		compatible = "xiaomi,nezha-fg-psy";
 		adapt_power = <90>;
+		report-full-rsoc = <9700>;
 		power-supplies = <&nezha_fuel_gauge>;
 		status = "okay";
 	};
@@ -122,6 +131,15 @@
 		loadsw-dir-list = "loadsw_master";
 	};
 };
+
+&mca_strategy_buckchg_class { status = "okay"; };
+&mca_strategy_quick_charge { status = "okay"; };
+&connector_antiburn { status = "okay"; };
+&mca_bmd { status = "okay"; };
+&mca_path_control { status = "okay"; };
+&mca_lpd_detect { status = "okay"; };
+&mca_vbat_ovp_mon { status = "okay"; };
+&smart_charge { status = "okay"; };
 
 /* Both chargers claim PMIC GLINK owner 0x800a. Nezha uses MCA. */
 &battery_charger {
