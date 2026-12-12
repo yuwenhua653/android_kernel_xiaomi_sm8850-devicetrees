@@ -509,7 +509,21 @@
 
 &soc {
 	thermal-message {
+		compatible = "xiaomi,nezha-thermal-message";
 		board-sensor = "VIRTUAL-SENSOR0";
+	};
+
+	/* IDs from enum thermal_monitor_id in qcacld. */
+	qcom,cnss_cdev1 {
+		#cooling-cells = <2>;
+	};
+
+	qcom,cnss_cdev2 {
+		#cooling-cells = <2>;
+	};
+
+	qcom,cnss_cdev3 {
+		#cooling-cells = <2>;
 	};
 };
 

@@ -5,6 +5,14 @@
 /* Both China board overlays use the SM8850 SE17/GPIO85 UWB wiring. */
 #include "popsicle-uwb-common.dtsi"
 
+/*
+ * The Nezha OSS kernel lacks the PMK8850 power telemetry driver.
+ * An unbound QPT consumer keeps PSCI from enabling cluster idle.
+ */
+&pmk8850_qpt {
+	status = "disabled";
+};
+
 &soc {
 	gpio_keys {
 		vol_up {
